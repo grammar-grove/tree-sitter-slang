@@ -1,0 +1,360 @@
+================================================================================
+Modules and visibility
+================================================================================
+
+import scene.camera;
+__exported import lighting;
+public import materials;
+public struct Light { public float3 color; internal float range; }
+namespace engine {
+  public struct Frame {}
+}
+public void reset() {}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (import_statement
+    (identifier)
+    (identifier))
+  (import_statement
+    (identifier))
+  (import_statement
+    (visibility_modifier)
+    (identifier))
+  (visibility_modifier)
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (visibility_modifier)
+        (type_identifier)
+        (field_identifier))
+      (field_declaration
+        (visibility_modifier)
+        (primitive_type)
+        (field_identifier))))
+  (namespace_definition
+    (namespace_identifier)
+    (declaration_list
+      (visibility_modifier)
+      (struct_specifier
+        (type_identifier)
+        (field_declaration_list))))
+  (function_definition
+    (visibility_modifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement)))
+
+================================================================================
+Variables with inferred and hinted types
+================================================================================
+
+void f() {
+  var count = 0;
+  let scale : float = 2.0;
+  var total : int;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (declaration
+        (placeholder_type_specifier)
+        (init_declarator
+          (identifier)
+          (number_literal)))
+      (declaration
+        (placeholder_type_specifier)
+        (init_declarator
+          (type_hinted_declarator
+            (identifier)
+            (type_hint
+              (primitive_type)))
+          (number_literal)))
+      (declaration
+        (placeholder_type_specifier)
+        (type_hinted_declarator
+          (identifier)
+          (type_hint
+            (primitive_type)))))))
+
+================================================================================
+Interfaces and extensions
+================================================================================
+
+interface IShape {
+  associatedtype Bounds : IBounds;
+  float area();
+  [mutating] void grow(float by);
+}
+extension Circle : IShape, IDrawable {
+  float area() { return 3.14159 * radius * radius; }
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (interface_specifier
+    (type_identifier)
+    (field_declaration_list
+      (associatedtype_declaration
+        (type_identifier)
+        (base_class_clause
+          (type_identifier)))
+      (field_declaration
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list)))
+      (field_declaration
+        (hlsl_attribute
+          (identifier))
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list
+            (parameter_declaration
+              (primitive_type)
+              (identifier)))))))
+  (extension_specifier
+    (type_identifier)
+    (base_class_clause
+      (type_identifier)
+      (type_identifier))
+    (field_declaration_list
+      (function_definition
+        (primitive_type)
+        (function_declarator
+          (field_identifier)
+          (parameter_list))
+        (compound_statement
+          (return_statement
+            (binary_expression
+              (binary_expression
+                (number_literal)
+                (identifier))
+              (identifier))))))))
+
+================================================================================
+Generics and constraints
+================================================================================
+
+T largest<T : IComparable>(T a, T b) { return a; }
+struct Buffer<T, let N : int = 4> where T : IElement {
+  T items[N];
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (type_identifier)
+    (function_declarator
+      (template_function
+        (identifier)
+        (template_argument_list
+          (type_descriptor
+            (type_identifier))
+          (interface_requirements
+            (identifier))))
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (identifier))
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
+    (compound_statement
+      (return_statement
+        (identifier))))
+  (struct_specifier
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (type_identifier))
+        (identifier)
+        (interface_requirements
+          (identifier))
+        (number_literal)))
+    (where_clause
+      (type_descriptor
+        (type_identifier))
+      (interface_requirements
+        (identifier)))
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (array_declarator
+          (field_identifier)
+          (identifier))))))
+
+================================================================================
+Type tests and casts
+================================================================================
+
+void g(IShape shape) {
+  bool round = shape is Circle;
+  let circle = shape as Circle;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (identifier))))
+    (compound_statement
+      (declaration
+        (primitive_type)
+        (init_declarator
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (declaration
+        (placeholder_type_specifier)
+        (init_declarator
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier)))))))
+
+================================================================================
+Initializers, subscripts and properties
+================================================================================
+
+struct Grid {
+  int cells[16];
+  __init(int fill) { cells[0] = fill; }
+  __subscript(int x, int y) -> int {
+    get { return cells[x + y * 4]; }
+    set { cells[x + y * 4] = newValue; }
+  }
+  property int width { get { return 4; } }
+  property height : int { get; set; }
+  [vk::offset(64)] float padding;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (primitive_type)
+        (array_declarator
+          (field_identifier)
+          (number_literal)))
+      (init_declaration
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier)))
+        (compound_statement
+          (expression_statement
+            (assignment_expression
+              (subscript_expression
+                (identifier)
+                (subscript_argument_list
+                  (number_literal)))
+              (identifier)))))
+      (subscript_declaration
+        (parameter_list
+          (parameter_declaration
+            (primitive_type)
+            (identifier))
+          (parameter_declaration
+            (primitive_type)
+            (identifier)))
+        (trailing_return_type
+          (type_descriptor
+            (primitive_type)))
+        (compound_statement
+          (property_get
+            (compound_statement
+              (return_statement
+                (subscript_expression
+                  (identifier)
+                  (subscript_argument_list
+                    (binary_expression
+                      (identifier)
+                      (binary_expression
+                        (identifier)
+                        (number_literal))))))))
+          (property_set
+            (compound_statement
+              (expression_statement
+                (assignment_expression
+                  (subscript_expression
+                    (identifier)
+                    (subscript_argument_list
+                      (binary_expression
+                        (identifier)
+                        (binary_expression
+                          (identifier)
+                          (number_literal)))))
+                  (identifier)))))))
+      (property_declaration
+        (type_descriptor
+          (primitive_type))
+        (identifier)
+        (compound_statement
+          (property_get
+            (compound_statement
+              (return_statement
+                (number_literal))))))
+      (property_declaration
+        (identifier)
+        (type_descriptor
+          (primitive_type))
+        (compound_statement
+          (property_get)
+          (property_set)))
+      (field_declaration
+        (hlsl_attribute
+          (call_expression
+            (qualified_identifier
+              (namespace_identifier)
+              (identifier))
+            (argument_list
+              (number_literal))))
+        (primitive_type)
+        (field_identifier)))))
+
+================================================================================
+Attributed declarations
+================================================================================
+
+[Differentiable]
+float square(float x);
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (hlsl_attribute
+      (identifier))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (primitive_type)
+          (identifier))))))

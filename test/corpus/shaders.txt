@@ -1,0 +1,192 @@
+================================================================================
+Entry point with attributes and semantics
+================================================================================
+
+[shader("compute")]
+[numthreads(8, 8, 1)]
+void main(uint3 id : SV_DispatchThreadID, out float4 color : SV_Target0) {
+  color = float4(id, 1.0);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (hlsl_attribute
+      (call_expression
+        (identifier)
+        (argument_list
+          (string_literal
+            (string_content)))))
+    (hlsl_attribute
+      (call_expression
+        (identifier)
+        (argument_list
+          (number_literal)
+          (number_literal)
+          (number_literal))))
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (parameter_declaration
+          (type_identifier)
+          (identifier)
+          (semantics
+            (identifier)))
+        (parameter_declaration
+          (hlsl_parameter_modifier)
+          (type_identifier)
+          (identifier)
+          (semantics
+            (identifier)))))
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (call_expression
+            (identifier)
+            (argument_list
+              (identifier)
+              (number_literal))))))))
+
+================================================================================
+Resources and register bindings
+================================================================================
+
+SamplerState linearSampler : register(s0);
+[[vk::binding(2, 1)]] Texture2D<float4> albedo;
+cbuffer Frame {
+  float4x4 viewProjection;
+  float time : packoffset(c4.x);
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (type_identifier)
+    (identifier)
+    (semantics
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)))))
+  (declaration
+    (attribute_declaration
+      (attribute
+        (identifier)
+        (identifier)
+        (argument_list
+          (number_literal)
+          (number_literal))))
+    (template_type
+      (type_identifier)
+      (template_argument_list
+        (type_descriptor
+          (type_identifier))))
+    (identifier))
+  (cbuffer_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (field_identifier))
+      (field_declaration
+        (primitive_type)
+        (field_identifier)
+        (bitfield_clause
+          (call_expression
+            (identifier)
+            (argument_list
+              (field_expression
+                (identifier)
+                (field_identifier)))))))))
+
+================================================================================
+Groupshared memory and control flow
+================================================================================
+
+groupshared uint histogram[256];
+static const float kScale = 0.5f;
+void clear() {
+  [unroll]
+  for (uint i = 0; i < 256; ++i) histogram[i] = 0;
+  if (histogram[0] > 1) discard;
+}
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (declaration
+    (qualifiers)
+    (type_identifier)
+    (array_declarator
+      (identifier)
+      (number_literal)))
+  (declaration
+    (storage_class_specifier)
+    (type_qualifier)
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (for_statement
+        (hlsl_attribute
+          (identifier))
+        (declaration
+          (type_identifier)
+          (init_declarator
+            (identifier)
+            (number_literal)))
+        (binary_expression
+          (identifier)
+          (number_literal))
+        (update_expression
+          (identifier))
+        (expression_statement
+          (assignment_expression
+            (subscript_expression
+              (identifier)
+              (subscript_argument_list
+                (identifier)))
+            (number_literal))))
+      (if_statement
+        (condition_clause
+          (binary_expression
+            (subscript_expression
+              (identifier)
+              (subscript_argument_list
+                (number_literal)))
+            (number_literal)))
+        (discard_statement)))))
+
+================================================================================
+Raw string literal
+================================================================================
+
+void log() { write(R"tag(a )" b)tag"); }
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (raw_string_literal
+              (raw_string_delimiter)
+              (raw_string_content)
+              (raw_string_delimiter))))))))
